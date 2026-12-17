@@ -4,6 +4,9 @@ schema_version: 1
 context:
   version: "1.0.0"
   python_check_max: "3.15"
+  # from `reference.cjs`, `CONTRIBTUTING.md`, `.github`, etc.
+  xstate_js: "6.0.0-beta.12"
+  cov_fail_under: "89"
 
 package:
   name: xstate-python
@@ -31,6 +34,8 @@ requirements:
 tests:
   - package_contents:
       strict: true
+      files:
+        - etc/conda/test-files/xstate-python/**
       site_packages:
         - xstate/**
         - xstate-${{ version }}.dist-info/**
@@ -41,17 +46,38 @@ tests:
         - ${{ python_min }}.*
         - ${{ python_check_max }}.*
   - files:
+      recipe:
+        - run_test.py
       source:
         - pyproject.toml
+        - examples/**
         - tests/**
+        - README.md
     requirements:
       run:
         - python ${{ python_min }}.*
-        - pytest-cov
+        # [test]
+        - pytest >=8
+        # undeclared
+        - nodejs 22.*
+        # extra
+        - coverage
+        # TODO: add as CEP-44 extras when usable
+        ## [ray]
+        - ray-core >=2.4.0
+        ## [temporal]
+        - temporalio >=1.12
+        ## [validation]
+        - pydantic >=2
+        ## [pykka]
+        ### TODO: package for conda-forge
+        ### - pykka >=4
     script:
-      - coverage run --source=xstate --branch -m pytest -vv --tb=long --color=yes
-      - coverage report --show-missing --skip-covered --fail-under=100
-
+      env:
+        XSTATE_JS_VERSION: ${{ xstate_js }}
+        COV_FAIL_UNDER: ${{ cov_fail_under }}
+      content:
+      - python run_test.py
 about:
   summary: Statecharts and actors for Python
   license: MIT
