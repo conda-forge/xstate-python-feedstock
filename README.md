@@ -3,11 +3,13 @@ About xstate-python-feedstock
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/xstate-python-feedstock/blob/main/LICENSE.txt)
 
-Home: https://github.com/davidkpiano/xstate-python
+Home: https://pypi.org/project/xstate
 
 Package license: MIT
 
-Summary: XState for Python
+Summary: Statecharts and actors for Python
+
+Development: https://github.com/statelyai/xstate-python
 
 Current build status
 ====================
