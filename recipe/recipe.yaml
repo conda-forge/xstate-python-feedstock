@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  version: "1.0.0"
+  python_check_max: "3.15"
+  # from `reference.cjs`, `CONTRIBTUTING.md`, `.github`, etc.
+  xstate_js: "6.0.0-beta.12"
+  cov_fail_under: "89"
+
+package:
+  name: xstate-python
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/x/xstate/xstate-${{ version }}.tar.gz
+  sha256: 36f243736d3a67586becd4c993d68a274de7515bc394ec4927bd7d198365f2b7
+
+build:
+  number: 0
+  noarch: python
+  script:
+    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check --check-build-dependencies
+
+requirements:
+  host:
+    - hatchling >=1.26
+    - pip
+    - python ${{ python_min }}.*
+  run:
+    - python >=${{ python_min }}
+    - typing_extensions >=4.12
+
+tests:
+  - package_contents:
+      strict: true
+      files:
+        - etc/conda/test-files/xstate-python/**
+      site_packages:
+        - xstate/**
+        - xstate-${{ version }}.dist-info/**
+  - python:
+      imports: xstate
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - ${{ python_check_max }}.*
+  - files:
+      recipe:
+        - run_test.py
+      source:
+        - pyproject.toml
+        - examples/**
+        - tests/**
+        - README.md
+    requirements:
+      run:
+        - python ${{ python_min }}.*
+        # [test]
+        - pytest >=8
+        # undeclared
+        - nodejs 22.*
+        # extra
+        - coverage
+        # TODO: add as CEP-44 extras when usable
+        ## [ray]
+        - ray-core >=2.4.0
+        ## [temporal]
+        - temporalio >=1.12
+        ## [validation]
+        - pydantic >=2
+        ## [pykka]
+        ### TODO: package for conda-forge
+        ### - pykka >=4
+    script:
+      env:
+        XSTATE_JS_VERSION: ${{ xstate_js }}
+        COV_FAIL_UNDER: ${{ cov_fail_under }}
+      content:
+      - python run_test.py
+about:
+  summary: Statecharts and actors for Python
+  license: MIT
+  license_file: LICENSE
+  homepage: https://pypi.org/project/xstate
+  repository: https://github.com/statelyai/xstate-python
+
+extra:
+  recipe-maintainers:
+    - bollwyvl
